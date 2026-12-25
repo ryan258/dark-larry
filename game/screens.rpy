@@ -30,6 +30,10 @@ screen say(who, what):
             size gui.text_size
             color gui.text_color
 
+    # After the window, so its buttons get a click before the typing text does
+    if hud_showing():
+        use hud_topbar
+
     # Larry's portrait, shown only on his own lines
     add SideImage() xalign 0.0 yalign 1.0
 

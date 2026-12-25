@@ -156,6 +156,11 @@ init python:
             return "Lounge Regular"
         return "Velvet Legend"
 
+    def hud_showing():
+        # True while a room is up with its HUD; the endings pass hud=False
+        room = renpy.get_screen("room")
+        return room is not None and room.scope.get("hud", True)
+
     def count_vip_click(target):
         vip_clicks[target] = vip_clicks.get(target, 0) + 1
         return vip_clicks[target]

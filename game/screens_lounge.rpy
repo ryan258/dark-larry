@@ -63,7 +63,6 @@ screen room_shortcuts():
     # Keyboard & mouse shortcuts
     key "K_ESCAPE" action Function(clear_selection)
     key "mouseup_3" action Function(clear_selection)
-    key "h" action ToggleVariable("show_hint")
     key "K_1" action Function(select_inventory_slot, 0)
     key "K_2" action Function(select_inventory_slot, 1)
     key "K_3" action Function(select_inventory_slot, 2)
@@ -78,8 +77,13 @@ screen room_shortcuts():
         action Function(clear_selection)
         alt "Cancel selected item"
 
-screen room_hud(interactive):
-    # --- Top HUD Bar ---
+## --- Top HUD Bar ---
+## During dialogue the say screen draws this instead (screens.rpy), above its text.
+## Otherwise a click on Save or Hint while a line is typing only finishes the line.
+screen hud_topbar():
+    # Here, not in room_shortcuts, so H is the hint during dialogue too (Ren'Py's own H hides the interface)
+    key "h" action ToggleVariable("show_hint")
+
     frame:
         xpos 0
         ypos 0
@@ -116,6 +120,10 @@ screen room_hud(interactive):
             textbutton "Save" action ShowMenu("save") text_size 18 text_hover_color "#ffe08a"
             textbutton "Load" action ShowMenu("load") text_size 18 text_hover_color "#ffe08a"
             textbutton "Quit" action Quit(confirm=True) text_size 18 text_hover_color "#ff8a8a"
+
+screen room_hud(interactive):
+    if interactive:
+        use hud_topbar
 
     # Optional subtle hint banner beneath HUD
     if show_hint:
@@ -170,7 +178,7 @@ screen room_hud(interactive):
                             add ITEM_ICONS[slot_item] yalign 0.5
                             vbox:
                                 yalign 0.5
-                                text ("%d. %s" % (idx + 1, item_name(slot_item))) size 20 color "#f5f1e6"
+                                text ("%d. %s" % (idx + 1, item_name(slot_item))) size 18 color "#f5f1e6"
                                 text ("SELECTED" if is_selected else "Click to use") size 14 color ("#a8e6cf" if is_selected else "#b8a8b2")
                         else:
                             frame:
