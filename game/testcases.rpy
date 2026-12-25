@@ -1,4 +1,4 @@
-## Automated playtest of the spec's smoke checklists (spec.md, sections 9.1 and 10.5).
+## Automated playtest of the spec's smoke checklists (spec.md, sections 9.1, 9.2 and 10.5).
 ## Run it with the test command in README.md. Never runs in normal play.
 
 testsuite global:
@@ -19,6 +19,7 @@ testsuite global:
             click text target
             pause until screen "say"
             advance until not screen "say"
+            assert eval (night == 1 and not renpy.get_screen("vip_room") and not renpy.get_screen("curtain_view")) # nothing from night two yet
         assert screen "lounge_win_card"
         assert eval (suave == 85 and turns_taken == 5 and total_fails() == 0)
         click pos (640, 100) # too soon: the score has to stay up
@@ -106,6 +107,28 @@ testsuite global:
         pause until eval show_hint
         type "h"
         pause until eval (not show_hint)
+        click "Booth cushion"
+        pause until screen "say"
+        advance until not screen "say"
+        keysym "K_2"
+        pause until eval (selected_item == "brass_token")
+        keysym "K_2" # the same key again puts it back
+        pause until eval (selected_item is None)
+
+    testcase hud_buttons_work_while_a_line_is_typing:
+        click "Bar dish"
+        pause until screen "say"
+        click "Save" # at once, mid-line
+        pause until screen "save"
+        click "Return"
+        pause until not screen "save"
+        assert screen "say"
+        type "h" # the hint key works during dialogue too
+        pause until eval show_hint
+        assert screen "lounge"
+        type "h"
+        pause until eval (not show_hint)
+        advance until not screen "say"
 
     testcase save_load_and_rollback:
         click "Bar dish"
@@ -345,3 +368,50 @@ testsuite global:
         assert screen "vip_room"
         assert eval (vip_clicks == {"host": 3, "first": 3, "rope": 2} and night_one["suave"] == 10)
         $ renpy.unlink_save("99-9")
+
+    ## Also covers the 3 key and saving while looking through the curtain.
+    testcase ending_coat_with_only_the_token_placed:
+        run Jump("night_two")
+        pause until screen "say"
+        advance until not screen "say"
+        for item, target in [(None, "Bar dish"), (None, "Booth cushion"), ("Use Pocket Mint", "Vesper"), ("Use Brass Token", "Sal, the"), ("Use VIP Wristband", "VIP velvet rope")]:
+            if eval item:
+                click text item
+            click text target
+            pause until screen "say"
+            advance until not screen "say"
+        advance until eval (renpy.get_screen("vip_room") and not renpy.get_screen("say")) # past the fade
+        for target in ["in the corner", "in the spotlight", "from the inside", "with the tray", "Gap in the curtain", "Gap in the curtain"]:
+            click text target
+            pause until screen "say"
+            advance until not screen "say"
+        assert eval (current_room == "curtain" and inventory == ["vip_wristband", "pocket_mint", "brass_token"])
+        run FileSave(9, confirm=False, page=99)
+        keysym "K_3"
+        pause until eval (selected_item == "brass_token")
+        click "Booth cushion"
+        pause until screen "say"
+        advance until not screen "say"
+        assert eval (flags["placed_token"] and not flags["placed_mint"] and inventory == ["vip_wristband", "pocket_mint"])
+        run FileLoad(9, confirm=False, page=99)
+        pause until eval (not flags["placed_token"] and len(inventory) == 3)
+        assert screen "curtain_view"
+        assert eval (current_room == "curtain")
+        $ renpy.unlink_save("99-9")
+        keysym "K_3"
+        pause until eval (selected_item == "brass_token")
+        click "Booth cushion"
+        pause until screen "say"
+        advance until not screen "say"
+        click "Close the curtain"
+        pause until screen "say"
+        advance until not screen "say"
+        click "Close it anyway"
+        advance until "I take it back"
+        for line in ["Huh. Just toothpicks", "It fits him", "That was my coat"]:
+            advance until text line
+        advance until screen "main_menu"
+        assert eval persistent.larry_left
+        click "Start Game"
+        pause until screen "say"
+        assert eval (not persistent.larry_left and night == 1)
