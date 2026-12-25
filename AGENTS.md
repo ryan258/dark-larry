@@ -27,6 +27,7 @@ Ren'Py 8 adventure: a comedy (night one) that turns into a psychological thrille
 - An unsized `Solid` fills everything below and to the right of it. Always give it `xysize`.
 - Brighten with `matrixcolor=BrightnessMatrix(x)`; `brightness=` crashes.
 - `call screen` hides the screen when it returns, so the loop re-shows the room with `interactive=False`.
+- While a line is typing, its text takes the first click anywhere below it. So during dialogue the say screen draws the top bar (`hud_topbar`) itself; the room only draws it when interactive.
 
 ## Finding callers
 

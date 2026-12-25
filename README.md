@@ -10,6 +10,8 @@ Needs the Ren'Py 8.6.2 SDK in `~/Applications/renpy-8.6.2-sdk` ([download](https
 ~/Applications/renpy-8.6.2-sdk/renpy.app/Contents/MacOS/renpy .
 ```
 
+On Windows, run `renpy.exe` from the SDK folder with the same arguments.
+
 Click things. Click an item, then a target, to use it.
 
 | Key | Does |

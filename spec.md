@@ -263,6 +263,6 @@ The VIP room holds every man who ever got in, and nobody else. They are all Larr
 - [x] Night one leads into night two, and the man in the spotlight recites the real night-one numbers.
 - [x] All five VIP targets work in any order; house duty starts only after the fifth.
 - [x] Ending A scores correctly, and **Play Again** starts a clean night one.
-- [x] Ending B works with neither, one or the other item placed, and only after the warning. *(Automated tests cover neither and mint-only; token-only shares the same `or` branch.)*
+- [x] Ending B works with neither, one or the other item placed, and only after the warning.
 - [x] After ending B the title has no Larry; Start Game brings him back.
 - [x] Saving and loading inside the VIP room works.
