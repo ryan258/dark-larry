@@ -1,15 +1,49 @@
 # Project Spec: Dark Larry (Leisure Suit Larry × Ren'Py)
 
-**Version:** 2.0.0  
+**Version:** 5.2.0
 **Engine:** Ren'Py (8.x, Python 3)  
 **Target Platform:** Local Desktop (macOS / Windows)  
 **Genre:** Point-and-click comedy (V1, night one) that turns into a psychological thriller (V2, night two)  
-**Scope Constraint:** 2 rooms, 2 nights, 3 collectible items, 2 endings. No custom shaders, no audio dependencies, no external packages.
+**Scope:** 8 main locations, 16 date locations, 3 acts, 6 optional puzzle boards, 2 curtain routes and 3 final passenger choices. No custom shaders, no audio dependencies, no external packages.
 
 ---
 
 ## 1. Core Objective
-Deliver a playable 3–5 minute vertical slice in Ren'Py that replicates classic Sierra *Leisure Suit Larry* point-and-click mechanics (clickable room hotspots, inventory management, fail-forward comedy dialogue, and a `suave` score) without feeling like a passive visual novel. Night two (section 10) replays that slice until it stops being funny.
+Build a point-and-click adventure around the original Short Game. The player explores the lounge, trades items, works two shifts and recovers from mistakes. The first Friday plays as comedy. The second repeats familiar beats until they stop being funny.
+
+### Full campaign
+
+The full campaign supersedes the original two-room flow in sections 4–6 and 10. Keep the two-room route intact under Short Game. The original inventory slots remain available in those rooms. In the additional rooms a separate list of finds automatically offers relevant objects at their destinations. Each act resets that list. The first birthday order and completed shifts carry over.
+
+| Act | Location | Interactive scenery |
+| --- | --- | --- |
+| I | Marquee | Fuse box, glass doors, bus stop |
+| I | Kitchen | First aid, shaker, drawers |
+| I | Stage | Trunk, playbill, mirror |
+| II | Coat check | Claim slips, coats, lamp |
+| II | Dance hall | Left speaker, dance floor, clock |
+| II | Projection | Archive, projector, applause controls |
+
+Each full campaign shift has a second conversation target in every room. Ruby moves from the marquee to the dance hall, Gloria from the kitchen to the projection booth, and Kit from the stage to the coat check. Each guest has an independent opening and second encounter. Save these choices across Fridays and clear them on replay. Allow a second-Friday introduction if the first was missed. Chatting adds interactions without affecting Suave, inventory, job progress or ending availability. Keep the last act's empty rooms.
+
+Allow free travel within each trio. Unlock all six in Act III after either curtain outcome. The player can skip every board by bringing the appropriate object from a different room. Combine the slide, film and recording at the projector to recover the address, collect fare and return to the bus stop. The signal unlocks the shared ride. Each passenger choice reflects the curtain decision. Preserve the scoreless coat ending and the spotlight replay card.
+
+
+Start Game inserts The Neon Sign, The House Special and The Floor Show before the first scorecard. After the five VIP introductions, The Coat Check, Last Call and The Applause precede house duty. Short Game retains the original sequence below. Both routes offer the napkin for room actions and optional conversations, including a birthday order worth up to 15 extra Suave per Friday. The first order carries into night two. Play Again resets both nights and keeps the route.
+
+Board progress, selections and handoffs belong to the save. Count completed board moves toward the evening's interactions. Hints and confirmed handoffs cost no Suave. Never require real-time reactions. Preserve the ending choice after any combination of solves and handoffs.
+
+### Date Night
+
+The title menu offers four first dates with four unlockable follow-ups. During either campaign shift, B opens the same book with Vesper available and other guests unlocked through conversation. Keep all story outcomes independent of the campaign score, inventory, movement, position and ending routes. Carry date progress across Fridays, clear it on a fresh game and allow replay.
+
+Keep exploration walkable. When Larry reaches a landmark, play its close-up through the question and choices, then show the response animation during the exchange. Each of the 32 activities uses a four-second loop at 12 fps. Generate the prompt and reply sheets with `python3 tools/outing.py` and the preview with `python3 tools/outing_preview.py`. Each sheet holds eight columns and six rows of 256 × 108 pixel frames. All endings let the player replay the chosen clips in visit order without changing the score.
+
+Every date has two illustrated scenes with two landmarks each. Visit each pair in either order. The four answers earn 0–2 points each. Totals 0–2, 3–5 and 6–8 lead to distinct comic, friendly and romantic conclusions. The second stop also responds to a specific first-stop choice. Use date-specific outfits in the book, portrait and scene, preserving the club artwork outside Date Night. Keep the club's movement controls. A romantic outcome plays a handclasp, dance and kiss with a replay action on the result card. The other outcomes omit all three. Generate the date costumes and twelve paired sequences offline with `tools/romance.py`. Each couple shares one 12-column sheet of 128 × 96 pixel cels at 12 fps. Render the comparison GIF with `tools/romance_preview.py`. Author the WebP backgrounds offline with `tools/date_art.py`.
+
+Second dates use slots 4–7 and keys 5–8. Unlock each on a romantic first ending and preserve that history separately when a player replays the first date. Each has a new outfit, two illustrated locations, four activities, branching dialogue, a choice-dependent transition and three outcomes. Generate return outfits, backgrounds, activity sheets and paired animations with `python3 tools/seconds.py`. Render the preview with `python3 tools/seconds_preview.py`.
+
+Optional persona chat uses Y. Never require a connection to play. The player must send each turn explicitly. Keep credentials in the project root’s ignored .env and out of saves. Limit conversation memory to four pairs per outing. See README for provider routing, dictation and privacy.
 
 ## 2. Architecture & File Structure
 
@@ -25,7 +59,22 @@ game/
 ├── screens.rpy         # Dialogue box, title, save/load and confirm screens
 ├── gui.rpy             # The few GUI values screens.rpy reads
 ├── options.rpy         # Game name, version, window size, save folder
+├── blocking.rpy        # Walk paths, character marks, gait and arrival controls
+├── dates.rpy           # Invitations, travel, interaction screens and outcome cards
+├── date_stories.rpy    # Date scripts, decision weights and twelve conclusions
+├── flirting.rpy        # Two-Friday guest conversations and choices
+├── house.rpy           # Travel, scenery, conversations and alternative solutions
+├── last_bus.rpy        # Act III and passenger outcomes
+├── personas.rpy        # Optional persona chat UI and .env-backed session flow
+├── second_dates.rpy    # Unlockable second dates and outcomes
+├── shift.rpy           # Campaign boards, interludes and help
+├── python-packages/    # weekend_chat.py offline-safe OpenRouter/dictation adapter
 └── testcases.rpy       # Automated playtest of sections 9.1 and 10.5
+
+tests/
+└── test_weekend_chat.py # Offline unit tests for weekend_chat.py
+
+tools/                  # Offline generators for rooms, cast, guests, dates and preview GIFs
 ```
 
 The title, save/load, confirm and win screens share one gold-edged plaque style. Preferences uses Ren'Py's plain built-in fallback.
@@ -59,7 +108,7 @@ Required `flags` keys (all `False` at start):
 - `door_unlocked`
 
 ### 3.2 Night Two State
-- `night = 1` — `1` is the comedy, `2` is night two. It only changes lines; both nights share one set of puzzle rules.
+- `night = 1` — `1` is the comedy, `2` is night two. Night two changes the lines and adds two shortcuts (section 10.3); every night-one solution still works.
 - `night_one = None` — The night-one win (`suave`, `rank`, `moves`, `fails`), kept so the Larry in the spotlight can recite it.
 - `vip_clicks = {}` — Times each VIP room target was clicked. Five different targets start house duty.
 - Extra `flags`: `house_duty`, `placed_mint`, `placed_token`, `curtain_warned`.
@@ -111,6 +160,11 @@ Every hotspot carries a text label as well as its art, so targets are always cle
 *(Optional non-blocking background click cancels `selected_item` if active.)*
 
 ### 4.3 Controls & Accessibility
+
+In both modes, direct room actions route through the approach step in `blocking.rpy`. Render Larry at his saved foot position, take a clear route along the front of the set, then face the selected target. A click on open floor repositions Larry without charging a turn. While walking, Space or a click finishes the approach. Esc or right-click cancels it before any puzzle changes. M toggles instant travel. Navigation between sets uses direct scene changes.
+
+The three guest sprites and dialogue portraits use `guests.webp`, authored with `tools/guests.py`. The 8-frame left/right gait, standing and reach frames and supporting cast live in `cast.webp`. Generate the atlas with `tools/cast.py`. The VIP guests use full-body poses. Sal and Vesper keep their behind-the-counter and seated art in the lounge. Room-specific approach marks keep the player next to the cast. Act III retains intentionally vacant rooms.
+
 - **Left-click hotspot** (no item selected): Inspect / Talk / Pick up.
 - **Left-click inventory slot**: Arms/selects that item; visual border highlights it and cursor/HUD prompt shows `Using: [Item Name]`.
 - **Left-click hotspot** (item selected): Attempts `Use [Item] on [Target]`, then clears `selected_item` automatically.
@@ -183,6 +237,8 @@ Shown live in the HUD and on the win card. A win always scores at least 30, so `
 
 ## 7. Art (`assets_stub.rpy`, `images/`)
 
+The six new backgrounds and the film, street and prop variants come from `tools/rooms.py`. Pillow is only needed to regenerate this source art. The game uses the local WebP assets directly.
+
 All art is 16-bit-style pixel art, layered with Ren'Py `Composite()` on the `1280 × 720` canvas. Art can be swapped by changing only `images/` and `assets_stub.rpy`:
 - `image bg lounge` — Lounge backdrop, with the bar and booth as transparent layers on top.
 - `image hotspot sal` / `image hotspot vesper` — Character sprites, cropped at the counter and table so they sit behind the furniture.
@@ -204,7 +260,7 @@ Naming invariant: `screens_lounge.rpy` references only these logical image names
 ---
 
 ## 8. Non-Goals
-- Rooms beyond the lounge and the VIP room, scrolling cameras, or character walk-cycles.
+- Scrolling cameras.
 - Fake crashes, glitches, jump scares, or touching files outside normal Ren'Py saves.
 - Audio, music, voice acting, or custom GLSL shaders.
 - External Python packages, network requests, telemetry, or cloud saves.
@@ -247,9 +303,9 @@ The VIP room holds every man who ever got in, and nobody else. They are all Larr
 
 ### 10.3 Flow
 1. **Hinge:** the night-one card fades into the same opening lines, with `night = 2` and everything else reset.
-2. **Lounge:** the same five steps, scoring and wrong-item gags. Only the lines change.
+2. **Lounge:** the same five steps, scoring and wrong-item gags still work, but the room hurries him. Asked a third time without a mint, Vesper vouches anyway. Once she has, talking to Sal gets the band without the token. Unused items stay in his pockets.
 3. **VIP room** (`label vip_room`): three Larrys, the curtain and the rope. Clicking all five once, in any order, starts house duty.
-4. **House duty:** the Host hands over a mint and a token. Clicking the curtain opens the view of the lounge.
+4. **House duty:** the Host hands over a mint and a token, less whatever Larry carried in. Clicking the curtain opens the view of the lounge.
 5. **Ending A, the spotlight:** use the mint on the dish and the token on the cushion. The win card returns with **Play Again** (back to night one) and **Quit**.
 6. **Ending B, the coat:** close the curtain. The first click warns and the second commits, and anything already placed is taken back. No card, no score; the title screen returns without Larry.
 
@@ -261,6 +317,7 @@ The VIP room holds every man who ever got in, and nobody else. They are all Larr
 
 ### 10.5 Smoke Checklist
 - [x] Night one leads into night two, and the man in the spotlight recites the real night-one numbers.
+- [x] Night two can be won without using the mint or the token, and both then go in by Larry's own hand.
 - [x] All five VIP targets work in any order; house duty starts only after the fifth.
 - [x] Ending A scores correctly, and **Play Again** starts a clean night one.
 - [x] Ending B works with neither, one or the other item placed, and only after the warning.

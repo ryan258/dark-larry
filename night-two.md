@@ -6,6 +6,7 @@ The script for V2, as built. The rules are in `spec.md` section 10; the code is 
 
 - `↺` marks a line reused word for word from night one.
 - Anything not listed (wrong items, repeat gags, ranks, scoring) works exactly as it does on night one.
+- Every night-one solution still works. The room also hurries him: see Vesper's third line and Sal after the vouch. What he doesn't use, he keeps.
 - Every man in the VIP room has the on-screen name **Larry**. This script calls them SPOTLIGHT, HOST and FIRST so we can tell them apart.
 - `{suave}`, `{rank}`, `{moves}` and `{fails}` are the player's real numbers from night one.
 
@@ -68,9 +69,7 @@ Night one plays as it does now, up to the win card. Two changes to the card:
 >
 > SAL: You'll figure it out.
 
-*If she has:*
-
-> SAL: She already said it. Just the token.
+*If she has, he goes straight on to "Sal, once she has vouched" below.*
 
 ### Sal, talking again
 
@@ -78,13 +77,29 @@ Night one plays as it does now, up to the win card. Two changes to the card:
 
 > SAL: She has to say it first. I don't make the rules, champ. I just work next to them.
 
-*Vouched, no token used:*
-
-> SAL: Just the token. Take your time. Everybody does.
-
 *After the wristband:*
 
 > SAL: Rope's right there. I'm going to wipe down this end for a while.
+
+### Sal, once she has vouched
+
+*Talking to him is enough. The band comes without the token, +20 Suave.*
+
+> SAL: She said it. Here.
+>
+> LARRY: The band's on the bar before I've found my pocket. It's already fastened to my size.
+
+*Holding the token:*
+
+> SAL: Keep the token. Take your time. Everybody does.
+
+*Not holding it:*
+
+> SAL: Forget the token. Take your time. Everybody does.
+
+*Offering the token after that (he keeps it):*
+
+> SAL: Keep it, champ. You're set.
 
 ### Token to Sal, too early
 
@@ -108,9 +123,17 @@ Night one plays as it does now, up to the win card. Two changes to the card:
 
 > VESPER: The dish. On the bar. By the toothpicks.
 
-*After that:*
+*Third time, she vouches anyway. +15 Suave, no mint needed:*
 
-> VESPER: I'm going to finish this drink. You go ahead and do what you do.
+> VESPER: I'm going to finish this drink. I vouch for him, Sal.
+>
+> LARRY: ...I hadn't gotten to the good part.
+>
+> VESPER: I know the good part.
+
+*Offering the mint after she has vouched (he keeps it):*
+
+> LARRY: I hold up the mint, to show I had one. She nods at it like a receipt.
 
 ### Mint on Vesper
 
@@ -145,6 +168,10 @@ Night one plays as it does now, up to the win card. Two changes to the card:
 > ↺ LARRY: I flash the VIP Wristband. The velvet rope parts with a dramatic swoon that only I seem to notice.
 >
 > VESPER: Don't wave.
+
+*If the mint or the token is still where it started:*
+
+> LARRY: Behind me, Sal is already clearing away what I didn't take.
 
 *Cut to the VIP room.*
 
@@ -246,6 +273,10 @@ Night one plays as it does now, up to the win card. Two changes to the card:
 
 > LARRY: He's already wearing one. We match.
 
+*Using a mint or token he carried in:*
+
+> LARRY: He pats his own pocket and smiles. He's got one.
+
 ### The curtain
 
 *First:*
@@ -280,6 +311,10 @@ Night one plays as it does now, up to the win card. Two changes to the card:
 >
 > LARRY: He holds out the tray. One mint. One token.
 >
+> *(carried one in)* LARRY: He holds out the tray. One token. He nods at my pocket for the rest. *(or "One mint.")*
+>
+> *(carried both in)* LARRY: He holds out the tray. It's empty. He's looking at my pockets.
+>
 > HOST: You know where they go.
 >
 > LARRY: I do, actually.
@@ -298,13 +333,13 @@ Night one plays as it does now, up to the win card. Two changes to the card:
 
 > LARRY: One lone mint. I turn it so the wrapper catches the light.
 
-*+5 Suave. "Setting the mood." Clicking the empty dish with nothing selected: "Just toothpicks. It looks wrong empty."*
+*+5 Suave. "Setting the mood." Clicking the empty dish with nothing selected: "Just toothpicks. It looks wrong empty." With the wrong item: "That isn't what goes in the dish." Once the mint is in: "One lone mint. It looks like it's always been there."*
 
 ### Token in the cushion
 
 > LARRY: I push it down into the seam, past the pretzel. Somebody's going to be so happy.
 
-*+5 Suave. "Setting the mood." Clicking the empty cushion with nothing selected: "Just the pretzel. It looks wrong down there by itself."*
+*+5 Suave. "Setting the mood." Clicking the empty cushion with nothing selected: "Just the pretzel. It looks wrong down there by itself." With the wrong item: "That isn't what goes in the cushion." Once the token is in: "The seam's already closed up around it."*
 
 *Both placed: go to Ending A.*
 
@@ -368,7 +403,7 @@ Night one plays as it does now, up to the win card. Two changes to the card:
 
 > LARRY: Then she gets up and goes home.
 
-*Back in the VIP room.*
+*Back in the VIP room. The gap in the curtain is gone.*
 
 > LARRY: I close the last inch. Nobody claps.
 >
