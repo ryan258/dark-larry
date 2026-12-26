@@ -75,9 +75,6 @@ init python:
     def vip_label(name, width):
         return Text(name, size=18, color="#f8e9c8", min_width=width, textalign=0.5, outlines=[(2, "#140b10")])
 
-image hotspot vip_spotlight = Composite((264, 336), (0, 0), "larry big", (0, 306), vip_label("LARRY", 264))
-image hotspot vip_host = Composite((312, 336), (0, 0), pixel("larry_host"), (0, 306), vip_label("LARRY", 264))
-image hotspot vip_first = Composite((162, 168), (0, 0), pixel("larry_first"), (0, 138), vip_label("LARRY", 132))
 image prop vip_curtain = Composite((132, 366), (0, 0), pixel("vip_curtain"), (0, 336), vip_label("CURTAIN", 132))
 image prop rope_inside = Composite((198, 366), (0, 0), pixel("rope_inside"), (0, 336), vip_label("ROPE", 198))
 
@@ -89,7 +86,7 @@ image side first = pixel("side_first")
 ## The lounge seen through the curtain
 image fg curtain = pixel("curtain_frame")
 image prop bare_rack = pixel("bare_rack")
-image newcomer = pixel("larry")
+image newcomer = standing_actor(8,-1)
 
 ## Title and win scenes; big Larry is a separate transparent layer
 image bg title = pixel("title")
@@ -99,3 +96,72 @@ image larry big = pixel("larry_big")
 ## Gold-edged plaque: stretches to any size, used by every menu button and card
 image ui panel = Frame("images/panel.webp", 12, 12)
 image ui panel hover = Frame("images/panel_hover.webp", 12, 12)
+
+image bg marquee = pixel("marquee")
+image bg kitchen = pixel("pantry")
+image bg stage = pixel("wings")
+image bg coats = pixel("wardrobe")
+image bg dance = pixel("ballroom")
+image bg projection = pixel("booth_up")
+image bg lamp_taken = pixel("lamp_taken")
+image bg linden = pixel("linden")
+image bg plymouth = pixel("plymouth")
+image bg night_bus = pixel("night_bus")
+image bg broken_sign = pixel("broken_sign")
+
+## Full-body poses, authored in tools/cast.py. Each frame is anchored at the shoes.
+init python:
+    def cast_pose(index, facing=1):
+        return pixel("cast", crop=((index % 8)*168, (index // 8)*240, 168, 240), xzoom=facing)
+
+    def standing_actor(index, facing):
+        return Composite((168, 246), (36,231), Solid("#10081888", xysize=(96,9)),
+                         (45,228), Solid("#10081866", xysize=(78,15)),
+                         (0,0), cast_pose(index, facing))
+
+image hotspot vip_spotlight = Composite((168,279), (0,0), standing_actor(15,-1), (0,249), vip_label("LARRY",168))
+image hotspot vip_host = Composite((168,279), (0,0), standing_actor(14,-1), (0,249), vip_label("LARRY",168))
+image hotspot vip_first = Composite((168,279), (0,0), standing_actor(13,-1), (0,249), vip_label("LARRY",168))
+
+init python:
+    def guest_sprite(who, direction):
+        return Composite((168,246),
+            (36,231), Solid("#10081888", xysize=(96,9)),
+            (0,0), pixel("guests",crop=(who*168,0,168,240),xzoom=direction))
+
+image side ruby = pixel("guests",crop=(42,0,96,111))
+image side gloria = pixel("guests",crop=(210,0,96,111))
+image side kit = pixel("guests",crop=(378,0,96,111))
+
+image bg drive_in = pixel("drive_in")
+image bg motor_pool = pixel("motor_pool")
+image bg breakfast = pixel("breakfast")
+image bg wink = pixel("wink")
+image bg midway = pixel("midway")
+image bg illusion = pixel("illusion")
+image bg florist = pixel("florist")
+image bg terrace = pixel("terrace")
+
+## The club portraits stay in the club. The book, dates and close-ups share outfits.
+init python:
+    def date_sprite(person, side):
+        dress = pixel("return_%d" % (person-4), xzoom=side) if person>=4 else pixel("wardrobe_dates", crop=(person*168,0,168,240), xzoom=side)
+        return Composite((168,246), (36,231), Solid("#10081888", xysize=(96,9)),
+                         (45,228), Solid("#10081866", xysize=(78,15)), (0,0), dress)
+
+    def date_portrait(person):
+        if person >= 4:
+            return pixel("return_%d" % (person-4), crop=(30,0,108,120))
+        return pixel("wardrobe_dates", crop=(person*168+30,0,108,120))
+
+    # One 12-column sheet per couple, authored at native pixel scale.
+    DUET_TIMING = ((0,30),(30,60),(90,42))
+    def duet_frame(st, at, person, phrase):
+        start, count = DUET_TIMING[phrase]
+        index = start + min(count-1, int(st*12))
+        return pixel("duet_%d" % person, crop=(index%12*128,index//12*96,128,96), zoom=5), 1./24
+
+    def outing_frame(st, at, person, step, answer):
+        n = int(st*12) % 48
+        return pixel("outing_%d_%d_%d" % (person, step, answer),
+                     crop=(n%8*256, n//8*108, 256, 108), zoom=5), 1./24
