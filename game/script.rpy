@@ -1,6 +1,15 @@
 ## Entry point, lounge loop, the hinge into night two, and the win card
 
+default full_game = True
+
+label short_game:
+    $ full_game = False
+    jump fresh_friday
+
 label start:
+    $ full_game = True
+
+label fresh_friday:
     $ reset_lounge_state()
     $ persistent.larry_left = False
     jump lounge_intro
@@ -15,11 +24,27 @@ label lounge_intro:
 label lounge_loop:
     scene bg lounge
     call screen lounge
+    if _return == "notes":
+        show screen lounge(interactive=False)
+        call screen bar_notes
+        if _return is None:
+            jump lounge_loop
+        if _return[0] == "story":
+            call napkin_story(_return[1])
+            jump lounge_loop
     $ action_type, action_target = _return
+
+    if action_type == "floor":
+        show screen lounge(interactive=False)
+        call approach(action_target)
+        jump lounge_loop
 
     if action_type == "interact":
         # call screen hides the room when it returns; keep it up behind the dialogue.
         show screen lounge(interactive=False)
+        call approach(MARKS[action_target], action_target in ("bar_dish", "booth_cushion") or selected_item is not None)
+        if not _return:
+            jump lounge_loop
         call handle_lounge_interaction(action_target, selected_item)
 
     if flags["door_unlocked"]:
@@ -36,6 +61,8 @@ label lounge_win:
     larry "I flash the VIP Wristband. The velvet rope parts with a dramatic swoon that only I seem to notice."
     larry "Another flawless victory for charisma, mint-adjacent hygiene, and cushion archaeology."
 
+    if full_game:
+        call work_shift(0, 3)
     call screen lounge_win_card(suave, get_suave_rank(), turns_taken, total_fails())
     jump night_two
 
@@ -75,7 +102,7 @@ screen lounge_win_card(final_suave, final_rank, total_turns, fail_total, final=F
             spacing 16
             xalign 0.5
 
-            text "VIP LOUNGE UNLOCKED" size 36 color "#ffe08a" bold True xalign 0.5
+            text ({"first":"THE LAST FARE", "self":"THE MORNING PAPER", "both":"TWO FOR THE ROAD"}.get(passenger, "VIP LOUNGE UNLOCKED")) size 36 color "#ffe08a" bold True xalign 0.5
             null height 4
 
             text "[final_rank]" size 40 color "#f8b0d8" bold True xalign 0.5
@@ -88,7 +115,7 @@ screen lounge_win_card(final_suave, final_rank, total_turns, fail_total, final=F
                 hbox:
                     spacing 24
                     xalign 0.5
-                    textbutton "Play Again" action Jump("start") xsize 220
+                    textbutton "Play Again" action Jump("fresh_friday") xsize 220
                     textbutton "Quit" action Quit(confirm=False) xsize 220
                 text "Friday night. Freshly pressed polyester." size 18 color "#a898a2" xalign 0.5
             else:

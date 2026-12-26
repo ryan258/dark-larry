@@ -34,8 +34,10 @@ screen say(who, what):
     if hud_showing():
         use hud_topbar
 
-    # Larry's portrait, shown only on his own lines
-    add SideImage() xalign 0.0 yalign 1.0
+    if current_room == "date" and who in DATE_NAMES:
+        add date_portrait(person if getattr(renpy.store,"person",None) in range(4,8) else DATE_NAMES.index(who)) xpos 15 yalign 1.0
+    else:
+        add SideImage() xalign 0.0 yalign 1.0
 
 ## --- Shared menu look ---
 style plaque_button:
@@ -55,13 +57,15 @@ screen main_menu():
     add "bg title"
     if not persistent.larry_left:
         add "larry big" pos (687, 384)
-    text "Lounge Prototype" pos (66, 347) size 18 color gui.idle_color
+    text "FRIDAY NIGHT   •   A POINT-AND-CLICK ADVENTURE" pos (66, 347) size 18 color gui.idle_color
 
     vbox:
         style_prefix "plaque"
-        pos (66, 384)
-        spacing 12
+        pos (66, 378)
+        spacing 5
         textbutton "Start Game" action Start() xsize 330
+        textbutton "Date Night" action Start("date_night") xsize 330
+        textbutton "Short Game" action Start("short_game") xsize 330
         textbutton "Load Game" action ShowMenu("load") xsize 330
         textbutton "Preferences" action ShowMenu("preferences") xsize 330
         textbutton "Quit" action Quit(confirm=False) xsize 330

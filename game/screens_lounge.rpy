@@ -56,10 +56,12 @@ screen lounge(interactive=True):
         action (Return(("interact", "vip_rope")) if interactive else None)
         alt "VIP velvet rope"
 
+    use hero
     use room_hud(interactive)
 
 ## --- Shared by the lounge and the VIP room ---
 screen room_shortcuts():
+    key "n" action Return("notes")
     # Keyboard & mouse shortcuts
     key "K_ESCAPE" action Function(clear_selection)
     key "mouseup_3" action Function(clear_selection)
@@ -76,6 +78,10 @@ screen room_shortcuts():
         background None
         action Function(clear_selection)
         alt "Cancel selected item"
+    if selected_item is None:
+        use walk_controls
+    else:
+        key "m" action Function(toggle_gait)
 
 ## --- Top HUD Bar ---
 ## During dialogue the say screen draws this instead (screens.rpy), above its text.
@@ -150,12 +156,15 @@ screen room_hud(interactive):
             vbox:
                 yalign 0.5
                 xsize 220
-                text "INVENTORY" size 20 color "#e0b354" bold True
+                if interactive:
+                    textbutton "Napkin [[N]" action Return("notes") text_size 22 text_bold True text_idle_color "#ffe08a" text_hover_color "#ffffff" background Solid("#502339") xsize 212 ysize 46
+                else:
+                    text "INVENTORY" size 20 color "#e0b354" bold True
                 if selected_item:
                     text ("Using: " + item_name(selected_item)) size 16 color "#a8e6cf"
                     text "Click target or Esc" size 14 color "#b8a8b2"
                 else:
-                    text "Keys: 1-3 select" size 15 color "#b8a8b2"
+                    text "Inventory • 1–3 select" size 15 color "#b8a8b2"
                     text "Esc/Right-click cancel" size 14 color "#8f7e88"
 
             for idx in range(3):
@@ -187,3 +196,62 @@ screen room_hud(interactive):
                                 background Solid("#1b0f16")
                                 text ("%d" % (idx + 1)) size 22 color "#594550" xalign 0.5 yalign 0.5
                             text "Empty Slot" size 18 color "#6e5864" yalign 0.5
+
+screen bar_notes():
+    modal True
+    key "game_menu" action Return()
+    key "n" action Return()
+    add Solid("#090611cb") xysize (1280, 720)
+    frame:
+        align (0.5, 0.5)
+        xysize (1120, 606)
+        background Solid("#edcf92")
+        padding (3, 3)
+        frame:
+            background Solid("#20101d")
+            padding (38, 28)
+            vbox:
+                spacing 15
+                hbox:
+                    text "THE VELVET LOUNGE" bold True size 32 color "#ffe08a" xsize 730
+                    text "FRIDAY   /   CHECK  006" size 21 color "#f8b0d8" yalign 0.5
+                add Solid("#744461") xysize (1038, 2)
+                hbox:
+                    spacing 36
+                    vbox:
+                        xsize 440
+                        spacing 8
+                        text ("Use " + item_name(selected_item) + " on…" if selected_item else "Around the room") size 23 color "#a8e6cf" bold True
+                        for i, pair in enumerate(room_actions()):
+                            $ dest, caption = pair
+                            $ done = current_room == "vip" and dest in vip_clicks
+                            $ go = Return(("interact", dest))
+                            key ("asdfg"[i]) action go
+                            textbutton ("%s    %s%s" % ("ASDFG"[i], caption, "   •" if done else "")) style "check_button" action go
+                    vbox:
+                        xsize 562
+                        spacing 8
+                        text "On the side   /   optional" size 23 color "#f8b0d8" bold True
+                        text napkin_notes() size 21 color "#fff3d9" ysize 105
+                        for j, entry in enumerate(napkin_topics()):
+                            $ topic, title = entry
+                            $ ask = Return(("story", topic))
+                            key ("K_%d" % (j + 1)) action ask
+                            textbutton ("%d    %s%s" % (j + 1, title, "   •" if napkin.get(topic) else "")) style "check_button" action ask
+            hbox:
+                yalign 1.0
+                text "•  Already visited     /     Side stories keep your item selected." size 19 color "#d9c9d2" xsize 740 yalign 0.5
+                textbutton "Back to room   [[N]" style "check_button" xsize 292 action Return()
+
+style check_button:
+    background Solid("#45243b")
+    hover_background Solid("#753653")
+    padding (18, 8)
+    xfill True
+    ysize 56
+
+style check_button_text:
+    size 21
+    idle_color "#fff3d9"
+    hover_color "#ffe08a"
+    yalign 0.5

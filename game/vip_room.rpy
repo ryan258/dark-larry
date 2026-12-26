@@ -16,21 +16,24 @@ screen vip_hotspot(target, picture, position, label, interactive):
         action (Return(target) if interactive else None)
         alt label
 
-screen vip_room(interactive=True, hud=True):
+## gap=False is the room after the curtain is closed for good (the coat ending).
+screen vip_room(interactive=True, hud=True, gap=True):
     tag room
 
-    add "bg vip"
+    add "bg vip" ypos -102
 
     if interactive:
         use room_shortcuts
 
-    use vip_hotspot("spotlight", "hotspot vip_spotlight", (198, 244), "Larry, in the spotlight", interactive)
-    use vip_hotspot("host", "hotspot vip_host", (480, 244), "Larry, with the tray", interactive)
-    use vip_hotspot("curtain", "prop vip_curtain", (780, 214), "Gap in the curtain", interactive)
+    use vip_hotspot("spotlight", "hotspot vip_spotlight", (240, 276), "Larry, in the spotlight", interactive)
+    use vip_hotspot("host", "hotspot vip_host", (519, 276), "Larry, with the tray", interactive)
+    if gap:
+        use vip_hotspot("curtain", "prop vip_curtain", (780, 214), "Gap in the curtain", interactive)
     use vip_hotspot("rope", "prop rope_inside", (912, 214), "Velvet rope, from the inside", interactive)
-    use vip_hotspot("first", "hotspot vip_first", (1113, 411), "Larry, in the corner", interactive)
+    use vip_hotspot("first", "hotspot vip_first", (1110, 276), "Larry, in the corner", interactive)
 
     if hud:
+        use hero
         use room_hud(interactive)
 
 ## The lounge from behind the curtain. The last three settings are for the coat ending.
@@ -53,6 +56,8 @@ screen curtain_view(interactive=True, hud=True, newcomer_pos=None, vesper_here=T
     if newcomer_pos:
         add "newcomer" pos newcomer_pos
 
+    if hud:
+        use hero
     add "fg curtain"
 
     if interactive:
@@ -69,8 +74,11 @@ screen curtain_view(interactive=True, hud=True, newcomer_pos=None, vesper_here=T
 label vip_room:
     larry "I flash the VIP Wristband. The velvet rope parts with a dramatic swoon that only I seem to notice."
     vesper "Don't wave."
+    if not (flags["picked_mint"] and flags["picked_token"]):
+        larry "Behind me, Sal is already clearing away what I didn't take."
 
     $ current_room = "vip"
+    $ shoes, facing = (108,540), 1
     $ status_message = "You're in."
     hide screen lounge
     scene bg vip with fade
@@ -87,23 +95,48 @@ label vip_loop:
         call screen curtain_view
     else:
         call screen vip_room
-    $ target = _return
+    if _return == "notes":
+        if current_room == "vip":
+            show screen vip_room(interactive=False)
+        else:
+            show screen curtain_view(interactive=False)
+        call screen bar_notes
+        if _return is None:
+            jump vip_loop
+        if _return[0] == "story":
+            call napkin_story(_return[1])
+            jump vip_loop
+        $ target = _return[1]
+    else:
+        $ target = _return
+    if current_room == "curtain":
+        show screen curtain_view(interactive=False)
+    else:
+        show screen vip_room(interactive=False)
+    if isinstance(target, tuple):
+        call approach(target[1])
+        jump vip_loop
+    call approach(MARKS[target], selected_item is not None or target in ("dish","cushion","close"))
+    if not _return:
+        jump vip_loop
     $ used_item = selected_item
     $ turns_taken += 1
     if used_item is not None:
         $ clear_selection()
 
     if current_room == "curtain":
-        show screen curtain_view(interactive=False)
         call curtain_action(target, used_item)
         if _return == "closed":
             jump ending_coat
         if flags["placed_mint"] and flags["placed_token"]:
             jump ending_spotlight
     else:
-        show screen vip_room(interactive=False)
         call vip_action(target, used_item)
         if len(vip_clicks) == len(VIP_TARGETS) and not flags["house_duty"]:
+            if full_game:
+                call work_shift(3, 6)
+                $ shoes, facing = (465,540), 1
+                show screen vip_room(interactive=False)
             call house_duty
 
     jump vip_loop
@@ -114,8 +147,11 @@ label vip_action(target, used_item):
         if flags["house_duty"]:
             larry "He only smiles."
             return
-        if used_item is not None:
+        if used_item == "vip_wristband":
             larry "He's already wearing one. We match."
+            return
+        if used_item is not None:
+            larry "He pats his own pocket and smiles. He's got one."
             return
 
     if target == "curtain" and flags["house_duty"]:
@@ -187,7 +223,15 @@ label vip_action(target, used_item):
 label house_duty:
     larry "The applause stops. All at the same time."
     host "House duty, handsome. New fella's due."
-    larry "He holds out the tray. One mint. One token."
+    # He hands over only what Larry didn't carry in.
+    if has_item("pocket_mint") and has_item("brass_token"):
+        larry "He holds out the tray. It's empty. He's looking at my pockets."
+    elif has_item("pocket_mint"):
+        larry "He holds out the tray. One token. He nods at my pocket for the rest."
+    elif has_item("brass_token"):
+        larry "He holds out the tray. One mint. He nods at my pocket for the rest."
+    else:
+        larry "He holds out the tray. One mint. One token."
     host "You know where they go."
     larry "I do, actually."
     $ flags["house_duty"] = True
@@ -247,16 +291,19 @@ label ending_spotlight:
     host "Beautiful. Beautiful! Take the spot."
     spotlight "Oh. Already? No, no. Go ahead. It's warm."
     larry "The applause starts. They all clap at the same time."
+    if full_game:
+        $ curtain_choice = "spot"
+        jump last_bus
     hide screen vip_room
     call screen lounge_win_card(suave, get_suave_rank(), turns_taken, total_fails(), final=True)
     return
 
 ## --- Ending B: the coat ---
 label ending_coat:
-    show screen curtain_view(interactive=False, hud=False, newcomer_pos=(600, 378))
+    show screen curtain_view(interactive=False, hud=False, newcomer_pos=(720, 237))
     newcomer "Friday night. Freshly pressed polyester. A lounge so dimly lit my—"
     newcomer "Huh. Just toothpicks."
-    show screen curtain_view(interactive=False, hud=False, newcomer_pos=(330, 378))
+    show screen curtain_view(interactive=False, hud=False, newcomer_pos=(267, 330))
     newcomer "Evening, gorgeous. Mind if I join you?"
     vesper "Yes. I mind."
     newcomer "Oh. Fair enough. Have a good night."
@@ -270,13 +317,16 @@ label ending_coat:
     $ current_room = "vip"
     hide screen curtain_view
     scene bg vip with fade
-    show screen vip_room(interactive=False, hud=False)
+    show screen vip_room(interactive=False, hud=False, gap=False)
     larry "I close the last inch. Nobody claps."
     host "New fella's late."
     larry "Yeah."
     host "He'll be along."
     first "That was my coat."
 
+    if full_game:
+        $ curtain_choice = "coat"
+        jump last_bus
     $ persistent.larry_left = True
     hide screen vip_room
     scene black

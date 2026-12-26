@@ -1,5 +1,6 @@
 ## All lounge dialogue, puzzle rules and fail-forward comedy.
-## Both nights share the rules; "night == 2" only swaps the lines (script: night-two.md).
+## Night two swaps the lines, and the room starts hurrying him: Vesper vouches on the third ask
+## without a mint, and Sal hands over the band without the token (script: night-two.md).
 
 define larry = Character("Larry", color="#ffe08a", image="larry")
 define sal = Character("Sal", color="#d8a27c")
@@ -88,6 +89,10 @@ label interact_booth_cushion(used_item):
 label interact_vesper(used_item):
     # Using Pocket Mint on Vesper solves her beat
     if used_item == "pocket_mint":
+        if flags["vesper_approved"]:
+            # Night two only: she vouched before he found a use for it. He keeps the mint.
+            larry "I hold up the mint, to show I had one. She nods at it like a receipt."
+            return
         $ remove_item("pocket_mint")
         $ flags["vesper_approved"] = True
         $ adjust_suave(15, "Vesper vouched for you!")
@@ -144,7 +149,12 @@ label interact_vesper(used_item):
     elif night == 2 and fails == 2:
         vesper "The dish. On the bar. By the toothpicks."
     elif night == 2:
-        vesper "I'm going to finish this drink. You go ahead and do what you do."
+        # Third ask without a mint: she vouches anyway, to be done with it.
+        $ flags["vesper_approved"] = True
+        $ adjust_suave(15, "Vesper vouched for you!")
+        vesper "I'm going to finish this drink. I vouch for him, Sal."
+        larry "...I hadn't gotten to the good part."
+        vesper "I know the good part."
     elif fails == 2:
         vesper "Still waving that cloud of courage around? Check the bar dish. Please."
     else:
@@ -155,6 +165,10 @@ label interact_vesper(used_item):
 label interact_sal(used_item):
     # Using Brass Token on Sal
     if used_item == "brass_token":
+        if flags["got_wristband"]:
+            # Night two only: the band came without it. He keeps the token.
+            sal "Keep it, champ. You're set."
+            return
         if not flags["vesper_approved"]:
             # Zero soft-lock: Sal returns the token!
             $ record_fail("sal_token_early")
@@ -220,21 +234,32 @@ label interact_sal(used_item):
 label sal_talk_night_two:
     if flags["got_wristband"]:
         sal "Rope's right there. I'm going to wipe down this end for a while."
-    elif not flags["talked_sal_intro"]:
+        return
+
+    if not flags["talked_sal_intro"]:
         $ flags["talked_sal_intro"] = True
         sal "Evening, champ. Bold suit. Looks like—"
         sal "Looks good. You look good."
         larry "Thanks! Just point me to the VIP Lounge, Sal. Destiny awaits."
-        if flags["vesper_approved"]:
-            sal "She already said it. Just the token."
-        else:
+        if not flags["vesper_approved"]:
             sal "Vouch from the booth, token for me. You know h—"
             sal "You'll figure it out."
-    elif flags["vesper_approved"]:
-        sal "Just the token. Take your time. Everybody does."
-    else:
+            return
+    elif not flags["vesper_approved"]:
         $ record_fail("sal_repeat_early")
         sal "She has to say it first. I don't make the rules, champ. I just work next to them."
+        return
+
+    # She has said it, so the band comes without the token.
+    $ add_item("vip_wristband")
+    $ flags["got_wristband"] = True
+    $ adjust_suave(20, "Got VIP Wristband!")
+    sal "She said it. Here."
+    larry "The band's on the bar before I've found my pocket. It's already fastened to my size."
+    if has_item("brass_token"):
+        sal "Keep the token. Take your time. Everybody does."
+    else:
+        sal "Forget the token. Take your time. Everybody does."
     return
 
 ## --- Puzzle Gate: VIP Velvet Rope ---
@@ -260,4 +285,60 @@ label interact_vip_rope(used_item):
     else:
         larry "A thick crimson velvet rope blocks the VIP Lounge. It looks expensive, judgmental, and totally immune to winking."
         larry "Sal's the gatekeeper for the wristband."
+    return
+
+label napkin_story(topic):
+    $ turns_taken += 1
+    $ napkin[topic] = napkin.get(topic, 0) + 1
+    if topic == "bill":
+        larry "One slice of birthday cake. V.S. No forks. Sal's trying to erase it with the business end of a pencil."
+        if night == 2 and first_order:
+            sal "You already told me where to put it."
+            larry "Usually takes a couple of drinks before people say that to me."
+        else:
+            sal "The kid who took the order went on break. You're wearing his jacket. Help me out."
+    elif topic == "sal":
+        sal "I bring a candle to work every Friday. One day a year I get to light it."
+        larry "What's the rest of the year for?"
+        sal "Finding the matches."
+    elif topic == "vesper":
+        vesper "Violet Salvatore. My mother. I visit on my way home."
+        larry "You two close?"
+        vesper "I've got two plates at home. She lives upstairs. You do the math."
+        if night == 2:
+            vesper "She used to come down if I was late."
+    elif topic in ("box", "booth", "bar"):
+        $ napkin["order"] = topic
+        if topic == "box":
+            $ adjust_suave(15, "Remembered the birthday girl.")
+            sal "Wax paper between the icing and the lid. You have no idea how few people think of that."
+            vesper "Thanks, Larry."
+            larry "She said my name. I had a whole thing prepared for that and I just said you're welcome."
+        elif topic == "bar":
+            sal "Champ, if I was going to eat it myself I'd have written down a much bigger piece."
+            larry "He cuts a sliver off the back where it won't show."
+        else:
+            vesper "You want to try getting buttercream off a bus seat with a library card?"
+            larry "Not until you mentioned it."
+            vesper "Sal? A box, please."
+    elif topic == "after":
+        vesper "She'll save the sugar rose for Monday. Monday's a lousy day. That's her system."
+    elif topic == "toast":
+        host "To the man of the hour."
+        larry "Which one?"
+        host "Eleven."
+    elif topic == "dance":
+        spotlight "Last time I sat down they took my chair away."
+        larry "While you were sitting in it?"
+        spotlight "Very smoothly."
+    elif topic == "rain":
+        first "My porch light's on a timer. Looks like somebody's home."
+        first "Sometimes I drive by just to see it."
+    elif topic == "watch":
+        if first_order == "box":
+            larry "The icing's bleeding through the cardboard. She holds the box level on her knees."
+        else:
+            larry "She has her bus fare laid out in a row. Every time the door opens she starts counting again."
+    elif topic == "listen":
+        larry "Somebody's practicing saying good night. He keeps putting the emphasis on good."
     return

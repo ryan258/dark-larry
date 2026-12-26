@@ -1,7 +1,7 @@
 ## Minimal Ren'Py 8.x configuration for Dark Larry ("Lounge Prototype")
 
-define config.name = _("Dark Larry: Lounge Prototype")
-define config.version = "2.0.0"
+define config.name = _("Dark Larry")
+define config.version = "5.2.0"
 define build.name = "DarkLarry"
 define config.save_directory = "DarkLarry-V1"
 
@@ -20,3 +20,8 @@ define config.has_voice = False
 define config.default_fullscreen = False
 
 default preferences.text_cps = 45
+
+# Never put a player's local provider settings into a distributable build.
+init python:
+    build.classify(".env", None)
+    build.classify(".env.*", None)
